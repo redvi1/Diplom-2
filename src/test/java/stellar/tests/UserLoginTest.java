@@ -22,7 +22,7 @@ public class UserLoginTest extends BaseApiTest {
 
     @Before
     public void init() {
-        userClient = new UserClient(spec);
+        userClient = new UserClient();
 
         email = RandomData.email();
         password = RandomData.password();
@@ -40,10 +40,18 @@ public class UserLoginTest extends BaseApiTest {
     }
 
     @Test
-    @DisplayName("Логин с неверными данными (Код ошибки: 401)")
-    @Description("Проверяем только статус код")
-    public void loginWrong_status401() {
-        Response r = userClient.login(Body.login("wrong@mail.com", "wrongpass"));
+    @DisplayName("Логин с неверным логином (Код ошибки: 401)")
+    @Description("Неверный email, пароль корректный")
+    public void loginWrongEmail_status401() {
+        Response r = userClient.login(Body.login("wrong_" + email, password));
+        assertEquals(401, r.statusCode());
+    }
+
+    @Test
+    @DisplayName("Логин с неверным паролем (Код ошибки: 401)")
+    @Description("Email корректный, пароль неверный")
+    public void loginWrongPassword_status401() {
+        Response r = userClient.login(Body.login(email, "wrong_" + password));
         assertEquals(401, r.statusCode());
     }
 

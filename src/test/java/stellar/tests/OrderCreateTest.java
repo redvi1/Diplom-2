@@ -25,8 +25,8 @@ public class OrderCreateTest extends BaseApiTest {
 
     @Before
     public void init() {
-        userClient = new UserClient(spec);
-        orderClient = new OrderClient(spec);
+        userClient = new UserClient();
+        orderClient = new OrderClient();
 
         email = RandomData.email();
         password = RandomData.password();
@@ -63,6 +63,7 @@ public class OrderCreateTest extends BaseApiTest {
     public void createOrderWithoutIngredients_status400() {
         Response r = orderClient.create(Body.emptyOrder());
         assertEquals(400, r.statusCode());
+        assertEquals("Ingredient ids must be provided", r.jsonPath().getString("message"));
     }
 
     @Test

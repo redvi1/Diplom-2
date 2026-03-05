@@ -22,7 +22,7 @@ public class UserCreateTest extends BaseApiTest {
 
     @Before
     public void init() {
-        userClient = new UserClient(spec);
+        userClient = new UserClient();
     }
 
     @Test
@@ -61,6 +61,28 @@ public class UserCreateTest extends BaseApiTest {
         password = RandomData.password();
 
         Response r = userClient.register(Body.register(email, password, null));
+
+        assertEquals(403, r.statusCode());
+    }
+
+    @Test
+    @DisplayName("Создание пользователя без email (403 ошибка)")
+    @Description("Не заполняем обязательное поле email и проверяем статус")
+    public void createUserWithoutEmail_status403() {
+        password = RandomData.password();
+
+        Response r = userClient.register(Body.register(null, password, RandomData.name()));
+
+        assertEquals(403, r.statusCode());
+    }
+
+    @Test
+    @DisplayName("Создание пользователя без password (403 ошибка)")
+    @Description("Не заполняем обязательное поле password и проверяем статус")
+    public void createUserWithoutPassword_status403() {
+        email = RandomData.email();
+
+        Response r = userClient.register(Body.register(email, null, RandomData.name()));
 
         assertEquals(403, r.statusCode());
     }
