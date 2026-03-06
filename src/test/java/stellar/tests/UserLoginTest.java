@@ -10,7 +10,7 @@ import stellar.client.UserClient;
 import stellar.utils.Body;
 import stellar.utils.RandomData;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.*;
 
 public class UserLoginTest extends BaseApiTest {
 
@@ -34,7 +34,7 @@ public class UserLoginTest extends BaseApiTest {
     @Test
     @DisplayName("Логин существующим пользователем (Код ответа: 200)")
     @Description("Проверяем только статус код")
-    public void loginExisting_status200() {
+    public void loginExistinStatus200() {
         Response r = userClient.login(Body.login(email, password));
         assertEquals(200, r.statusCode());
     }
@@ -42,17 +42,25 @@ public class UserLoginTest extends BaseApiTest {
     @Test
     @DisplayName("Логин с неверным логином (Код ошибки: 401)")
     @Description("Неверный email, пароль корректный")
-    public void loginWrongEmail_status401() {
+    public void loginWrongEmailStatus401() {
         Response r = userClient.login(Body.login("wrong_" + email, password));
         assertEquals(401, r.statusCode());
+        assertFalse(r.jsonPath().getBoolean("success"));
+        assertEquals(
+                "email or password are incorrect",
+                r.jsonPath().getString("message"));
     }
 
     @Test
     @DisplayName("Логин с неверным паролем (Код ошибки: 401)")
     @Description("Email корректный, пароль неверный")
-    public void loginWrongPassword_status401() {
+    public void loginWrongPasswordStatus401() {
         Response r = userClient.login(Body.login(email, "wrong_" + password));
         assertEquals(401, r.statusCode());
+        assertFalse(r.jsonPath().getBoolean("success"));
+        assertEquals(
+                "email or password are incorrect",
+                r.jsonPath().getString("message"));
     }
 
     @After

@@ -12,7 +12,7 @@ import stellar.utils.Body;
 import stellar.utils.IngredientHelper;
 import stellar.utils.RandomData;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.*;
 
 public class OrderCreateTest extends BaseApiTest {
 
@@ -40,7 +40,7 @@ public class OrderCreateTest extends BaseApiTest {
     @Test
     @DisplayName("Создание заказа с авторизацией (Код ответа: 200)")
     @Description("Берем валидный ингредиент и создаем заказ с токеном. Проверяем статус")
-    public void createOrderWithAuth_status200() {
+    public void createOrderWithAuthStatus200() {
         String id = IngredientHelper.getFirstId(spec);
         Response r = orderClient.createWithAuth(Body.orderWithOneIngredient(id), token);
 
@@ -50,7 +50,7 @@ public class OrderCreateTest extends BaseApiTest {
     @Test
     @DisplayName("Создание заказа без авторизации (Код ответа: 200)")
     @Description("Берем валидный ингредиент и создаем заказ без токена. Проверяем статус")
-    public void createOrderWithoutAuth_status200() {
+    public void createOrderWithoutAuthStatus200() {
         String id = IngredientHelper.getFirstId(spec);
         Response r = orderClient.create(Body.orderWithOneIngredient(id));
 
@@ -60,16 +60,17 @@ public class OrderCreateTest extends BaseApiTest {
     @Test
     @DisplayName("Создание заказа без ингредиентов (Код ответа: 400)")
     @Description("Отправляем пустой список ингредиентов. Проверяем статус")
-    public void createOrderWithoutIngredients_status400() {
+    public void createOrderWithoutIngredientsStatus400() {
         Response r = orderClient.create(Body.emptyOrder());
         assertEquals(400, r.statusCode());
+        assertFalse(r.jsonPath().getBoolean("success"));
         assertEquals("Ingredient ids must be provided", r.jsonPath().getString("message"));
     }
 
     @Test
     @DisplayName("Создание заказа с неверным хешем (Код ответа: 500)")
     @Description("Отправляем неверный id ингредиента. Проверяем статус")
-    public void createOrderWithWrongHash_status500() {
+    public void createOrderWithWrongHashStatus500() {
         Response r = orderClient.create(Body.orderWithWrongHash());
         assertEquals(500, r.statusCode());
     }
